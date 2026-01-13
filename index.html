@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Awards Grading Application</title>
-    <!-- PDF.js library for parsing PDFs -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- PDF.js library for parsing PDFs (v2.x for better local file compatibility) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
     <style>
         :root {
             --primary-color: #00A8E8; --secondary-color: #007EA7;
@@ -122,8 +122,26 @@
     </div>
 
     <script>
-        // Configure PDF.js worker
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        // Global error handler to prevent crashes
+        window.onerror = function(message, source, lineno, colno, error) {
+            console.error('Global error:', message, error);
+            const statusDiv = document.getElementById('importStatus');
+            if (statusDiv) {
+                statusDiv.classList.remove('hidden');
+                statusDiv.textContent = `Error: ${message}. Please try again or use smaller PDF files.`;
+                statusDiv.style.backgroundColor = '#D7263D';
+            }
+            return true; // Prevent default error handling
+        };
+
+        // Check if PDF.js loaded correctly
+        if (typeof pdfjsLib === 'undefined') {
+            alert('PDF.js library failed to load. Please check your internet connection and refresh the page.');
+        } else {
+            // Disable PDF.js worker for local file compatibility
+            // This runs PDF parsing on the main thread (slower but works without a server)
+            pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+        }
 
         const ADMIN_PASSWORD = "password";
         let awardPackages = {}; // This is now a temporary, session-only object
@@ -139,29 +157,55 @@
         });
 
         /**
+         * Read file as ArrayBuffer with error handling
+         */
+        function readFileAsArrayBuffer(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Failed to read file'));
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        /**
          * Extract text content from a PDF file using PDF.js
          * @param {File} file - The PDF file to extract text from
          * @returns {Promise<string>} - The extracted text content
          */
         async function extractTextFromPDF(file) {
             try {
-                const arrayBuffer = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                // Use FileReader instead of file.arrayBuffer() for better compatibility
+                const arrayBuffer = await readFileAsArrayBuffer(file);
+                
+                // Load PDF with worker disabled
+                const loadingTask = pdfjsLib.getDocument({ 
+                    data: arrayBuffer,
+                    disableWorker: true,
+                    verbosity: 0
+                });
+                
+                const pdf = await loadingTask.promise;
                 
                 let fullText = '';
                 const totalPages = pdf.numPages;
                 
                 for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-                    const page = await pdf.getPage(pageNum);
-                    const textContent = await page.getTextContent();
-                    
-                    // Extract text items and join them
-                    const pageText = textContent.items
-                        .map(item => item.str)
-                        .join(' ');
-                    
-                    fullText += `--- Page ${pageNum} of ${totalPages} ---\n\n`;
-                    fullText += pageText + '\n\n';
+                    try {
+                        const page = await pdf.getPage(pageNum);
+                        const textContent = await page.getTextContent();
+                        
+                        // Extract text items and join them
+                        const pageText = textContent.items
+                            .map(item => item.str)
+                            .join(' ');
+                        
+                        fullText += `--- Page ${pageNum} of ${totalPages} ---\n\n`;
+                        fullText += pageText + '\n\n';
+                    } catch (pageError) {
+                        fullText += `--- Page ${pageNum} of ${totalPages} ---\n\n`;
+                        fullText += `[Error reading page: ${pageError.message}]\n\n`;
+                    }
                 }
                 
                 return fullText.trim() || '[No text content found in PDF]';
@@ -189,7 +233,7 @@
             DEFAULT_CATEGORIES.forEach(cat => { awardPackages[cat] = []; });
 
             let processedCount = 0;
-            let totalToProcess = 0;
+            let errorCount = 0;
             
             // First pass: count files that match categories
             const filesToProcess = [];
@@ -199,8 +243,15 @@
                 );
                 if (category) {
                     filesToProcess.push({ file, category });
-                    totalToProcess++;
                 }
+            }
+
+            const totalToProcess = filesToProcess.length;
+
+            if (totalToProcess === 0) {
+                statusDiv.textContent = 'No files matched any category. Make sure filenames contain category codes (e.g., AMN, NCO, SNCO).';
+                progressContainer.classList.add('hidden');
+                return;
             }
 
             // Second pass: process files and extract text
@@ -209,18 +260,32 @@
                 
                 statusDiv.textContent = `Processing ${i + 1} of ${totalToProcess}: ${file.name}`;
                 
-                // Extract text from PDF
-                const textContent = await extractTextFromPDF(file);
-                
-                const fileRecord = { 
-                    name: file.name, 
-                    content: textContent,
-                    pageCount: (textContent.match(/--- Page \d+ of (\d+) ---/)?.[1]) || 'Unknown'
-                };
-                
-                if (!awardPackages[category].some(f => f.name === fileRecord.name)) {
-                    awardPackages[category].push(fileRecord);
-                    processedCount++;
+                try {
+                    // Small delay to allow UI to update
+                    await new Promise(resolve => setTimeout(resolve, 10));
+                    
+                    // Extract text from PDF
+                    const textContent = await extractTextFromPDF(file);
+                    
+                    const fileRecord = { 
+                        name: file.name, 
+                        content: textContent,
+                        pageCount: (textContent.match(/--- Page \d+ of (\d+) ---/)?.[1]) || 'Unknown'
+                    };
+                    
+                    if (!awardPackages[category].some(f => f.name === fileRecord.name)) {
+                        awardPackages[category].push(fileRecord);
+                        processedCount++;
+                    }
+                } catch (err) {
+                    console.error(`Error processing ${file.name}:`, err);
+                    errorCount++;
+                    // Still add the file but with error message
+                    awardPackages[category].push({
+                        name: file.name,
+                        content: `[Failed to process PDF: ${err.message}]`,
+                        pageCount: 'Error'
+                    });
                 }
                 
                 // Update progress bar
@@ -228,7 +293,11 @@
                 progressBarFill.style.width = `${progress}%`;
             }
             
-            statusDiv.textContent = `Import complete! ${processedCount} packages are ready for this session.`;
+            let statusMessage = `Import complete! ${processedCount} packages ready.`;
+            if (errorCount > 0) {
+                statusMessage += ` (${errorCount} files had errors)`;
+            }
+            statusDiv.textContent = statusMessage;
             progressContainer.classList.add('hidden');
             document.getElementById('fileInput').value = ""; // Reset file input
 
