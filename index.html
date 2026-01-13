@@ -103,6 +103,12 @@
             <div id="packageManagement">
                 <h3>Package Management</h3>
                 <p style="color: var(--primary-color); font-weight: bold;">Important: You must import files at the start of each new grading session. The imported list is not saved when the browser is closed.</p>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="safeModeCheckbox" style="width: auto; margin: 0;">
+                        <span><strong>Safe Mode</strong> - Skip PDF text extraction (use if app crashes during import)</span>
+                    </label>
+                </div>
                 <input type="file" id="fileInput" multiple accept=".pdf" onchange="handleFileSelect(event)">
                 <div id="importStatus" class="hidden"></div>
                 <div id="progressContainer" class="hidden">
@@ -254,7 +260,10 @@
                 return;
             }
 
-            // Second pass: process files and extract text
+            // Check if safe mode is enabled
+            const safeMode = document.getElementById('safeModeCheckbox').checked;
+
+            // Second pass: process files and extract text (or skip in safe mode)
             for (let i = 0; i < filesToProcess.length; i++) {
                 const { file, category } = filesToProcess[i];
                 
@@ -264,13 +273,19 @@
                     // Small delay to allow UI to update
                     await new Promise(resolve => setTimeout(resolve, 10));
                     
-                    // Extract text from PDF
-                    const textContent = await extractTextFromPDF(file);
+                    let textContent;
+                    if (safeMode) {
+                        // In safe mode, just use filename - no PDF parsing
+                        textContent = `[Safe Mode Enabled]\n\nFile: ${file.name}\nSize: ${(file.size / 1024).toFixed(1)} KB\n\nPDF content extraction was skipped to prevent crashes.\n\nTo view the original PDF, please open it directly from your file system.`;
+                    } else {
+                        // Normal mode: extract text from PDF
+                        textContent = await extractTextFromPDF(file);
+                    }
                     
                     const fileRecord = { 
                         name: file.name, 
                         content: textContent,
-                        pageCount: (textContent.match(/--- Page \d+ of (\d+) ---/)?.[1]) || 'Unknown'
+                        pageCount: safeMode ? 'N/A' : ((textContent.match(/--- Page \d+ of (\d+) ---/)?.[1]) || 'Unknown')
                     };
                     
                     if (!awardPackages[category].some(f => f.name === fileRecord.name)) {
@@ -283,7 +298,7 @@
                     // Still add the file but with error message
                     awardPackages[category].push({
                         name: file.name,
-                        content: `[Failed to process PDF: ${err.message}]`,
+                        content: `[Failed to process PDF: ${err.message}]\n\nTry enabling "Safe Mode" above and re-importing.`,
                         pageCount: 'Error'
                     });
                 }
