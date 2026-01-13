@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awards Grading Application (Stable)</title>
+    <style>
+        :root {
+            --primary-color: #00A8E8; --secondary-color: #007EA7;
+            --background-color: #1a1a1a; --surface-color: #2c2c2c;
+            --text-color: #f0f0f0; --text-muted-color: #a0a0a0;
+            --border-color: #444; --danger-color: #D7263D;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 20px; background-color: var(--background-color); color: var(--text-color); }
+        .container { max-width: 1200px; margin: auto; background: var(--surface-color); padding: 25px; border-radius: 8px; border: 1px solid var(--border-color); }
+        h1, h2, h3 { color: var(--primary-color); border-bottom: 2px solid var(--secondary-color); padding-bottom: 10px; }
+        button { background-color: var(--primary-color); color: #fff; border: none; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background-color 0.3s; margin: 5px 0; }
+        button:hover { background-color: var(--secondary-color); }
+        button.danger { background-color: var(--danger-color); }
+        button:disabled { background-color: #555; cursor: not-allowed; }
+        select, input[type="password"] { background-color: var(--background-color); color: var(--text-color); padding: 10px; border-radius: 5px; border: 1px solid var(--border-color); width: 100%; box-sizing: border-box; margin-bottom: 15px; }
+        .hidden { display: none; }
+        .grading-area { display: flex; gap: 20px; margin-top: 20px; }
+        .pdf-viewer { flex: 3; min-width: 300px; height: 70vh; border: 1px solid var(--border-color); }
+        .scoring-panel { flex: 1; min-width: 250px; }
+        .package-list { list-style: none; padding: 0; max-height: 50vh; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 5px; padding: 5px; }
+        .package-list li { padding: 12px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: background-color 0.2s; }
+        .package-list li:hover { background-color: var(--secondary-color); }
+        .package-list li.selected { background-color: var(--primary-color); color: white; font-weight: bold; }
+        #scoreValue { font-size: 24px; font-weight: bold; color: var(--primary-color); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid var(--border-color); padding: 12px; text-align: left; }
+        th { background-color: var(--secondary-color); color: white; }
+        tr:nth-child(even) { background-color: #333; }
+        #importStatus { margin-top: 15px; padding: 10px; border-radius: 5px; font-style: italic; background-color: var(--secondary-color); color: var(--text-color); }
+        input[type="file"]::file-selector-button { background-color: var(--primary-color); color: #fff; border: none; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; margin-right: 15px; }
+        input[type="file"]::file-selector-button:hover { background-color: var(--secondary-color); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Awards Grading</h1>
+        <div id="adminLogin">
+            <input type="password" id="adminPassword" placeholder="Enter Admin Password">
+            <button onclick="login()">Admin Login</button>
+        </div>
+        <hr style="border-color: var(--border-color);">
+        
+        <div id="graderView">
+            <h2>Grader Portal</h2>
+            <div id="noPackagesMessage">Please have an administrator log in and import packages for this session.</div>
+            <div id="graderControls" class="hidden">
+                <label for="categorySelect">Select a Category to Grade:</label>
+                <select id="categorySelect" onchange="loadCategoryPackages()"><option value="">-- Select a Category --</option></select>
+                <div class="grading-area">
+                    <div class="scoring-panel">
+                        <h3>Packages</h3>
+                        <ul id="packageList"></ul>
+                        <div id="scoringControls" class="hidden">
+                            <h3 id="currentPackageName"></h3>
+                            <div class="score-input">
+                                <label for="scoreSlider">Score: <span id="scoreValue">8</span></label>
+                                <input type="range" id="scoreSlider" min="6" max="10" value="8" oninput="updateScoreValue(this.value)">
+                            </div>
+                            <button onclick="submitGrade()">Submit Grade</button>
+                        </div>
+                    </div>
+                    <div class="pdf-viewer">
+                        <embed id="pdfEmbed" src="" type="application/pdf" width="100%" height="100%" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="adminView" class="hidden">
+            <h2>Administrator Dashboard</h2>
+            <button onclick="logout()">Logout</button>
+            <div id="packageManagement">
+                <h3>Package Management</h3>
+                <p style="color: var(--primary-color); font-weight: bold;">Important: You must import files at the start of each new grading session. The imported list is not saved when the browser is closed.</p>
+                <input type="file" id="fileInput" multiple accept=".pdf" onchange="handleFileSelect(event)">
+                <div id="importStatus" class="hidden"></div>
+            </div>
+            <hr style="border-color: var(--border-color);">
+            <div id="results">
+                <h3>Grading Results</h3>
+                <p>Select a category to view results. Grades are saved permanently.</p>
+                <div id="resultsTableContainer"></div>
+            </div>
+            <button class="danger" onclick="clearAllGradingData()">Clear All Saved Grades</button>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = "password";
+        let awardPackages = {}; // This is now a temporary, session-only object
+        let currentPackage = null;
+        const DEFAULT_CATEGORIES = ["AMN", "NCO", "SNCO", "CGO", "FGO", "CIV CAT 2", "CIV CAT 3", "CIV CAT 4", "CIV CAT 5", "UNIT", "TOP PROJECT", "TOP PRODUCT"];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if any packages are active for this session. This will be false on first load.
+            if (Object.keys(awardPackages).length === 0) {
+                document.getElementById('graderControls').classList.add('hidden');
+                document.getElementById('noPackagesMessage').classList.remove('hidden');
+            }
+        });
+
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            const statusDiv = document.getElementById('importStatus');
+
+            if (!files || files.length === 0) return;
+
+            statusDiv.classList.remove('hidden');
+            statusDiv.textContent = `Processing ${files.length} files...`;
+
+            // Reset session packages
+            awardPackages = {};
+            DEFAULT_CATEGORIES.forEach(cat => { awardPackages[cat] = []; });
+
+            let processedCount = 0;
+            for (const file of files) {
+                const category = DEFAULT_CATEGORIES.find(cat => file.name.toUpperCase().includes(cat.replace(/ /g, '')));
+                if (category) {
+                    // This is the memory-safe method. It creates a temporary URL.
+                    const fileUrl = URL.createObjectURL(file);
+                    const fileRecord = { name: file.name, path: fileUrl };
+                    
+                    if (!awardPackages[category].some(f => f.name === fileRecord.name)) {
+                        awardPackages[category].push(fileRecord);
+                        processedCount++;
+                    }
+                }
+            }
+            
+            statusDiv.textContent = `Import complete! ${processedCount} packages are ready for this session.`;
+            document.getElementById('fileInput').value = ""; // Reset file input
+
+            // Refresh all views with the new session data
+            populateCategories();
+            loadAdminView();
+            
+            // Show grader controls now that packages are loaded
+            document.getElementById('graderControls').classList.remove('hidden');
+            document.getElementById('noPackagesMessage').classList.add('hidden');
+        }
+        
+        function populateCategories() {
+            const categorySelect = document.getElementById('categorySelect');
+            categorySelect.innerHTML = '<option value="">-- Select a Category --</option>'; // Clear existing
+            Object.keys(awardPackages).sort().forEach(cat => {
+                if (awardPackages[cat] && awardPackages[cat].length > 0) {
+                    const option = document.createElement('option');
+                    option.value = cat; option.textContent = cat;
+                    categorySelect.appendChild(option);
+                }
+            });
+        }
+        
+        function loadCategoryPackages() {
+            const category = document.getElementById('categorySelect').value;
+            const packageList = document.getElementById('packageList');
+            packageList.innerHTML = '';
+            document.getElementById('pdfEmbed').src = 'about:blank';
+            document.getElementById('scoringControls').classList.add('hidden');
+            currentPackage = null;
+            if (category && awardPackages[category]) {
+                awardPackages[category].forEach(pkgRecord => {
+                    const li = document.createElement('li');
+                    li.textContent = pkgRecord.name;
+                    li.onclick = () => selectPackage(category, pkgRecord);
+                    packageList.appendChild(li);
+                });
+            }
+        }
+        
+        function selectPackage(category, pkgRecord) {
+            currentPackage = { category, name: pkgRecord.name };
+            document.getElementById('pdfEmbed').src = pkgRecord.path; // Use the safe object URL
+            document.getElementById('currentPackageName').textContent = `Now Grading: ${pkgRecord.name}`;
+            document.getElementById('scoringControls').classList.remove('hidden');
+            document.querySelectorAll('#packageList li').forEach(li => {
+                li.classList.toggle('selected', li.textContent === pkgRecord.name);
+            });
+        }
+        
+        function submitGrade() {
+            if (!currentPackage) { alert("Please select a package to grade first."); return; }
+            const score = document.getElementById('scoreSlider').value;
+            let grades = JSON.parse(localStorage.getItem('grades')) || {};
+            if (!grades[currentPackage.category]) { grades[currentPackage.category] = {}; }
+            if (!grades[currentPackage.category][currentPackage.name]) { grades[currentPackage.category][currentPackage.name] = []; }
+            grades[currentPackage.category][currentPackage.name].push(parseInt(score));
+            localStorage.setItem('grades', JSON.stringify(grades));
+            alert(`Grade of ${score} submitted for ${currentPackage.name}.`);
+            // Update the results table in real-time
+             if (document.getElementById('adminView').offsetParent !== null) {
+                displayResults(document.getElementById('adminCategorySelect').value);
+            }
+        }
+        
+        function login() {
+            if (document.getElementById('adminPassword').value === ADMIN_PASSWORD) {
+                document.getElementById('graderView').classList.add('hidden');
+                document.getElementById('adminLogin').classList.add('hidden');
+                document.getElementById('adminView').classList.remove('hidden');
+                loadAdminView();
+            } else { alert("Incorrect password."); }
+        }
+
+        function logout() {
+            // NOTE: Logging out does NOT clear the session's imported packages
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminView').classList.add('hidden');
+            document.getElementById('graderView').classList.remove('hidden');
+            document.getElementById('adminLogin').classList.remove('hidden');
+        }
+        
+        function loadAdminView() {
+            let adminCategorySelect = document.getElementById('adminCategorySelect');
+            if (!adminCategorySelect) {
+                adminCategorySelect = document.createElement('select');
+                adminCategorySelect.id = 'adminCategorySelect';
+                adminCategorySelect.onchange = () => displayResults(adminCategorySelect.value);
+                document.getElementById('results').insertBefore(adminCategorySelect, document.getElementById('resultsTableContainer'));
+            }
+            // Populate admin dropdown based on session packages
+            adminCategorySelect.innerHTML = '<option value="">-- Select a Category --</option>';
+            Object.keys(awardPackages).sort().forEach(cat => {
+                if (awardPackages[cat] && awardPackages[cat].length > 0) {
+                    const option = document.createElement('option');
+                    option.value = cat; option.textContent = cat;
+                    adminCategorySelect.appendChild(option);
+                }
+            });
+            displayResults(adminCategorySelect.value);
+        }
+
+        function displayResults(category) {
+            const container = document.getElementById('resultsTableContainer');
+            const grades = JSON.parse(localStorage.getItem('grades')) || {}; // Always load fresh grades
+            
+            if (!category || !awardPackages[category] || awardPackages[category].length === 0) {
+                container.innerHTML = `<p>No packages imported for "${category}" this session.</p>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            const table = document.createElement('table');
+            table.innerHTML = '<thead><tr><th>Package</th><th>Scores</th><th>Average Score</th></tr></thead><tbody></tbody>';
+            const tbody = table.querySelector('tbody');
+
+            awardPackages[category].forEach(pkgRecord => {
+                const pkgName = pkgRecord.name;
+                const row = tbody.insertRow();
+                const categoryGrades = grades[category] || {};
+                const scores = categoryGrades[pkgName] || [];
+                const average = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2) : 'N/A';
+                
+                row.insertCell().textContent = pkgName;
+                row.insertCell().textContent = scores.join(', ') || 'No scores yet';
+                row.insertCell().textContent = average;
+            });
+            container.appendChild(table);
+        }
+
+        function clearAllGradingData() {
+            if (confirm("Are you sure you want to delete ALL SAVED GRADES? This action cannot be undone. Package list for the session will remain.")) {
+                localStorage.removeItem('grades');
+                alert("All saved grades have been cleared.");
+                // Refresh the results view
+                displayResults(document.getElementById('adminCategorySelect').value);
+            }
+        }
+
+        function updateScoreValue(val) { document.getElementById('scoreValue').textContent = val; }
+    </script>
+</body>
+</html>
