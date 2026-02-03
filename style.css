@@ -18,7 +18,7 @@ body {
     color: var(--text-color);
 }
 
-/* --- CORRECTED FIXED LAYOUT STYLES --- */
+/* --- LAYOUT STYLES --- */
 .top-banner {
     position: fixed;
     top: 0;
@@ -62,13 +62,16 @@ body {
 }
 
 .main-content {
-    /* This pushes the content out from behind the fixed elements */
     margin-top: var(--top-banner-height);
     margin-left: var(--aside-width);
     padding: 25px;
 }
-/* --- END FIXED LAYOUT STYLES --- */
 
+#main-view-tabs {
+    margin-bottom: 25px;
+}
+
+/* --- GENERAL & UI STYLES --- */
 h2, h3 {
     color: var(--primary-color);
     border-bottom: 2px solid var(--secondary-color);
@@ -183,6 +186,7 @@ th, td {
     border: 1px solid var(--border-color);
     padding: 12px;
     text-align: left;
+    vertical-align: middle;
 }
 th {
     background-color: var(--secondary-color);
@@ -287,4 +291,31 @@ input[type="file"]::file-selector-button:hover {
     background-color: var(--primary-color);
     color: #000;
     border-color: var(--primary-color);
+}
+
+/* --- ACTION ICON STYLES --- */
+.action-icons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+}
+.action-icons span {
+    cursor: pointer;
+}
+.action-icon {
+    width: 24px;
+    height: 24px;
+    fill: var(--text-muted-color);
+    transition: fill 0.2s, transform 0.2s;
+}
+.action-icon:hover {
+    fill: var(--primary-color);
+    transform: scale(1.1);
+}
+.score-circle.selected {
+    background-color: var(--primary-color);
+    color: var(--secondary-color);
+    transform: scale(1.1);
+    box-shadow: 0 0 10px var(--primary-color);
 }

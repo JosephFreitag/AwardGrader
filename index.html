@@ -4,312 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Awards Grading Application</title>
-    <style>
-        :root {
-            --primary-color: #FFD700; /* Dark Gold */
-            --secondary-color: #990000; /* Dark Red */
-            --background-color: #121212;
-            --surface-color: #1e1e1e;
-            --text-color: #e0e0e0;
-            --text-muted-color: #a0a0a0;
-            --border-color: #333333;
-            --danger-color: #D7263D;
-            --top-banner-height: 70px;
-            --aside-width: 280px;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            margin: 0;
-            background-color: var(--background-color);
-            color: var(--text-color);
-        }
-
-        /* --- NEW FIXED LAYOUT STYLES --- */
-        .top-banner {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: var(--top-banner-height);
-            background-color: var(--surface-color);
-            color: var(--primary-color);
-            border-bottom: 2px solid var(--secondary-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-        }
-        .top-banner h1 {
-            margin: 0;
-            border-bottom: none;
-            font-size: 2em;
-        }
-
-        .package-aside {
-            position: fixed;
-            top: var(--top-banner-height);
-            left: 0;
-            width: var(--aside-width);
-            height: calc(100vh - var(--top-banner-height));
-            background-color: var(--surface-color);
-            border-right: 1px solid var(--border-color);
-            padding: 20px;
-            overflow-y: auto;
-            z-index: 90;
-        }
-        .package-aside h3 {
-            text-align: center;
-            font-size: 1.4em;
-        }
-        .package-aside p {
-            font-size: 0.9em;
-            color: var(--text-muted-color);
-        }
-
-        .main-content {
-            margin-top: var(--top-banner-height);
-            margin-left: var(--aside-width);
-            padding: 20px;
-        }
-        /* --- END FIXED LAYOUT STYLES --- */
-
-        .container {
-            max-width: 100%;
-            margin: auto;
-            background: transparent;
-            padding: 0;
-            border: none;
-        }
-
-        h2, h3 {
-            color: var(--primary-color);
-            border-bottom: 2px solid var(--secondary-color);
-            padding-bottom: 10px;
-        }
-
-        button {
-            background-color: var(--primary-color);
-            color: #000;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            transition: background-color 0.3s, color 0.3s;
-            margin: 5px 0;
-        }
-        button:hover {
-            background-color: var(--secondary-color);
-            color: #fff;
-        }
-        button.danger {
-            background-color: var(--danger-color);
-            color: #fff;
-        }
-        button:disabled {
-            background-color: #555;
-            cursor: not-allowed;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        #graderControls {
-            display: flex;
-            gap: 20px;
-        }
-
-        .category-aside {
-            width: 220px;
-            flex-shrink: 0;
-            background-color: var(--background-color);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 10px;
-            height: 75vh;
-            overflow-y: auto;
-        }
-        .category-aside h3 {
-            margin: 5px 5px 10px 5px;
-            padding-bottom: 10px;
-            font-size: 1.1em;
-            text-align: center;
-        }
-        .category-button {
-            display: block;
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 5px;
-            background-color: transparent;
-            color: var(--text-muted-color);
-            border: 1px solid transparent;
-            text-align: left;
-            font-size: 1em;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: background-color 0.2s, color 0.2s;
-        }
-        .category-button:hover {
-            color: var(--primary-color);
-            background-color: var(--surface-color);
-        }
-        .category-button.active {
-            background-color: var(--primary-color);
-            color: #000;
-            font-weight: bold;
-        }
-
-        .grading-area {
-            flex-grow: 1;
-            margin-top: 0;
-        }
-
-        .info-panel {
-            width: 100%;
-            height: 70vh;
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            overflow-y: auto;
-            padding: 20px;
-            background-color: var(--background-color);
-            font-size: 14px;
-            line-height: 1.6;
-            white-space: pre-wrap;
-            box-sizing: border-box;
-        }
-        .info-panel .placeholder {
-            color: var(--text-muted-color);
-            font-style: italic;
-            text-align: center;
-            margin-top: 20vh;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        th, td {
-            border: 1px solid var(--border-color);
-            padding: 12px;
-            text-align: left;
-        }
-        th {
-            background-color: var(--secondary-color);
-            color: #fff;
-        }
-        tr:nth-child(even) {
-            background-color: #2a2a2a;
-        }
-
-        #importStatus {
-            margin-top: 15px;
-            padding: 10px;
-            border-radius: 5px;
-            font-style: italic;
-            background-color: var(--secondary-color);
-            color: #fff;
-        }
-
-        input[type="file"] {
-            width: 100%;
-        }
-        input[type="file"]::file-selector-button {
-            background-color: var(--primary-color);
-            color: #000;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: background-color 0.3s, color 0.3s;
-            margin-right: 15px;
-        }
-        input[type="file"]::file-selector-button:hover {
-            background-color: var(--secondary-color);
-            color: #fff;
-        }
-
-        .score-circle-container {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            margin-top: 10px;
-            gap: 8px;
-        }
-        .score-circle {
-            height: 30px;
-            width: 30px;
-            background-color: var(--surface-color);
-            border: 2px solid var(--primary-color);
-            border-radius: 50%;
-            cursor: pointer;
-            transition: background-color 0.2s, color 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            color: var(--text-muted-color);
-        }
-        .score-circle:hover {
-            background-color: var(--secondary-color);
-            color: #fff;
-        }
-        .score-circle.selected {
-            color: #000;
-            font-weight: bold;
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-
-        #stratificationList li {
-            padding: 15px;
-            background-color: var(--background-color);
-            border-bottom: 1px solid var(--border-color);
-            cursor: grab;
-            user-select: none;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        #stratificationList li:last-child { border-bottom: none; }
-        #stratificationList li.dragging { opacity: 0.5; background: var(--secondary-color); }
-
-        .tab-container {
-            display: flex;
-            flex-wrap: wrap;
-            border-bottom: 2px solid var(--secondary-color);
-            margin-bottom: 15px;
-        }
-        .tab-button {
-            background-color: var(--surface-color);
-            color: var(--text-muted-color);
-            border: 1px solid var(--border-color);
-            border-bottom: none;
-            border-radius: 5px 5px 0 0;
-            padding: 10px 15px;
-            cursor: pointer;
-            margin-right: 5px;
-            font-weight: bold;
-            transition: background-color 0.2s, color 0.2s;
-        }
-        .tab-button.active {
-            background-color: var(--primary-color);
-            color: #000;
-            border-color: var(--primary-color);
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- 1. Fixed Top Banner -->
     <header class="top-banner">
         <h1>Awards Grading Application</h1>
     </header>
-
-    <!-- 2. Fixed Left-Side Panel for Package Management -->
     <aside class="package-aside">
         <div id="packageManagement">
             <h3>Package Management</h3>
@@ -317,11 +17,22 @@
             <input type="file" id="fileInput" multiple accept=".pdf" onchange="handleFileSelect(event)">
             <div id="importStatus" class="hidden"></div>
         </div>
-    </aside>
 
-    <!-- 3. Main Content Area (Scrollable) -->
+        <hr style="border-color: var(--border-color); margin: 20px 0;">
+        <div id="gradingGuidance">
+            <h3>Grading Criteria Guidance</h3>
+            <p style="margin: 5px 0;"><strong>6–7</strong> = non-competitive</p>
+            <p style="margin: 5px 0;"><strong>7.5–8.5</strong> = competitive middle</p>
+            <p style="margin: 5px 0;"><strong>9+</strong> = promotion tier</p>
+            <p style="margin: 5px 0;"><strong>10</strong> = unicorn</p>
+        </div>
+    </aside>
     <main class="main-content">
-        <div class="container">
+        <div id="main-view-tabs" class="tab-container">
+            <button class="tab-button active" onclick="switchMainView('grading')">Grading</button>
+            <button class="tab-button" onclick="switchMainView('results')">Results</button>
+        </div>
+        <div id="gradingView">
             <div id="graderPortal">
                 <h2>Grader Portal</h2>
                 <div id="graderControls" class="hidden">
@@ -333,25 +44,22 @@
                 </div>
                 <div id="noPackagesMessage">Please upload one or more packages to begin.</div>
             </div>
-
-            <hr style="border-color: var(--border-color); margin: 30px 0;">
-            
+        </div>
+        
+        <div id="resultsView" class="hidden">
             <div id="results">
                 <h2>Grading Results</h2>
-                <!-- New Tab Container for Results -->
                 <div id="resultsTabContainer" class="tab-container"></div>
                 <div id="resultsTableContainer">
                     <p>Results will be displayed here once you select a category.</p>
                 </div>
             </div>
-            
-            <hr style="border-color: var(--border-color); margin: 30px 0;">
-
-            <button class="danger" onclick="clearAllGradingData()">Clear All Saved Grades</button>
         </div>
+        
+        <hr style="border-color: var(--border-color); margin: 30px 0;">
+        <button class="danger" onclick="clearAllGradingData()">Clear All Saved Grades</button>
     </main>
     
-    <!-- Modal remains unchanged -->
     <div id="stratificationModal" class="hidden" style="position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.7);">
         <div style="background-color: var(--surface-color); margin: 10% auto; padding: 20px; border: 1px solid var(--border-color); width: 80%; max-width: 600px; border-radius: 8px;">
             <h2 id="stratificationTitle">Stratify Category</h2>
@@ -383,125 +91,166 @@
         let currentStratificationCategory = null;
         let draggedItem = null;
         const DEFAULT_CATEGORIES = ["AMN", "NCO", "SNCO", "CGO", "FGO", "CIV CAT 2", "CIV CAT 3", "CIV CAT 4", "CIV CAT 5", "UNIT", "TOP PROJECT", "TOP PRODUCT"];
+        const ICONS = {
+            view: `<svg class="action-icon" viewBox="0 0 24 24"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z" /></svg>`,
+            download: `<svg class="action-icon" viewBox="0 0 24 24"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg>`,
+            print: `<svg class="action-icon" viewBox="0 0 24 24"><path d="M19,8H5A3,3 0 0,0 2,11V17H6V21H18V17H22V11A3,3 0 0,0 19,8M16,19H8V14H16M19,12.5A1.5,1.5 0 0,1 17.5,14A1.5,1.5 0 0,1 16,12.5A1.5,1.5 0 0,1 17.5,11A1.5,1.5 0 0,1 19,12.5M18,3H6V7H18Z" /></svg>`
+        };
 
         document.addEventListener('DOMContentLoaded', () => {
+            const savedPackages = JSON.parse(localStorage.getItem('savedPackages') || '{}');
+            if (Object.keys(savedPackages).length > 0) {
+                awardPackages = savedPackages;
+                alert('Restored your previous session. Please re-select your package files to resume grading.');
+            }
             populateCategories();
             loadResultsView();
+            switchMainView('grading');
         });
 
+        function switchMainView(view) {
+            document.getElementById('gradingView').classList.toggle('hidden', view !== 'grading');
+            document.getElementById('resultsView').classList.toggle('hidden', view !== 'results');
+            document.querySelectorAll('#main-view-tabs .tab-button').forEach(button => {
+                button.classList.toggle('active', button.textContent.toLowerCase() === view);
+            });
+        }
+		
         async function handleFileSelect(event) {
-            const files = Array.from(event.target.files);
-            if (files.length === 0) return;
+    const files = Array.from(event.target.files);
+    if (files.length === 0) return;
+    const statusDiv = document.getElementById('importStatus');
+    statusDiv.classList.remove('hidden');
+    statusDiv.textContent = `Reading metadata from ${files.length} files...`;
+    
+    if(Object.keys(awardPackages).length === 0){
+        DEFAULT_CATEGORIES.forEach(cat => awardPackages[cat] = []);
+    }
 
-            const statusDiv = document.getElementById('importStatus');
-            statusDiv.classList.remove('hidden');
-            statusDiv.textContent = `Reading metadata from ${files.length} files...`;
+    const processingPromises = files.map(file => new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            // --- FIX: Initialize all name parts ---
+            let lastName = file.name.replace(/\.pdf$/i, '');
+            let fullName = lastName;
+            let rank = '';
+            let foundCategory = null;
 
-            if (typeof window.pdfjsLib === 'undefined') {
-                statusDiv.textContent = "Error: PDF library not loaded.";
-                return;
-            }
-
-            awardPackages = {};
-            DEFAULT_CATEGORIES.forEach(cat => awardPackages[cat] = []);
-
-            const processingPromises = files.map(file => new Promise(async (resolve) => {
-                let foundCategory = null;
-                let nomineeName = file.name.replace('.pdf', '');
-
-                try {
-                    const reader = new FileReader();
-                    reader.onload = async (e) => {
-                        try {
-                            const pdf = await window.pdfjsLib.getDocument({ data: e.target.result }).promise;
-                            const metadata = await pdf.getMetadata();
-                            const info = metadata.info || {};
-                            const metadataText = [info.Title, info.Author, info.Subject, info.Keywords].join(' ').toUpperCase();
-                            
-                            foundCategory = DEFAULT_CATEGORIES.find(cat => metadataText.includes(cat.replace(/ /g, ''))) || 
-                                            DEFAULT_CATEGORIES.find(cat => file.name.toUpperCase().includes(cat.replace(/ /g, '')));
-                            
-                            const page1 = await pdf.getPage(1);
-                            const textContent1 = await page1.getTextContent();
-                            const linesMap = new Map();
-                            for (const item of textContent1.items) {
-                                if (!item.str.trim()) continue;
-                                const y = Math.round(item.transform[5]);
-                                if (!linesMap.has(y)) linesMap.set(y, []);
-                                linesMap.get(y).push(item);
-                            }
-                            const sortedYCoords = [...linesMap.keys()].sort((a, b) => b - a);
-                            
-                            let extractedName = null;
-                            if (sortedYCoords.length > 4) {
-                                const fifthLineY = sortedYCoords[4];
-                                const itemsOnFifthLine = linesMap.get(fifthLineY);
-                                const nameItem = itemsOnFifthLine?.find(item => item.str.includes('/') && item.str.split('/')[1]?.trim().includes(' '));
-                                if (nameItem) {
-                                    const namePart = nameItem.str.split('/')[1].trim();
-                                    const nameWords = namePart.split(' ');
-                                    if (nameWords.length > 0) {
-                                       let lastName = nameWords[nameWords.length - 1];
-                                       const suffixes = ["JR", "SR", "II", "III", "IV"];
-                                       if (suffixes.includes(lastName.toUpperCase().replace('.','')) && nameWords.length > 1) {
-                                           lastName = nameWords[nameWords.length - 2];
-                                       }
-                                       extractedName = lastName;
-                                    }
-                                }
-                            }
-                            nomineeName = extractedName || file.name.replace('.pdf', '');
-                            
-                            resolve({ name: nomineeName, originalFilename: file.name, fileObject: file, category: foundCategory });
-                        } catch (pdfError) {
-                            console.error(`Error processing ${file.name}:`, pdfError);
-                            foundCategory = DEFAULT_CATEGORIES.find(cat => file.name.toUpperCase().includes(cat.replace(/ /g, '')));
-                            resolve({ name: nomineeName, originalFilename: file.name, fileObject: file, category: foundCategory });
-                        }
-                    };
-                    reader.readAsArrayBuffer(file);
-                } catch (readError) {
-                    resolve({ name: nomineeName, originalFilename: file.name, fileObject: file, category: null });
+            try {
+                const pdf = await window.pdfjsLib.getDocument({ data: e.target.result }).promise;
+                const metadata = await pdf.getMetadata();
+                const info = metadata.info || {};
+                const metadataText = [info.Title, info.Author, info.Subject, info.Keywords].join(' ').toUpperCase();
+                
+                foundCategory = DEFAULT_CATEGORIES.find(cat => metadataText.includes(cat.replace(/ /g, ''))) || 
+                                DEFAULT_CATEGORIES.find(cat => file.name.toUpperCase().includes(cat.replace(/ /g, '')));
+                
+                const page1 = await pdf.getPage(1);
+                const textContent1 = await page1.getTextContent();
+                const linesMap = new Map();
+                for (const item of textContent1.items) {
+                    if (!item.str.trim()) continue;
+                    const y = Math.round(item.transform[5]);
+                    if (!linesMap.has(y)) linesMap.set(y, []);
+                    linesMap.get(y).push(item);
                 }
-            }));
-
-            const results = await Promise.all(processingPromises);
-            let processedCount = 0;
-            results.forEach(pkg => {
-                if (pkg.category) {
-                    if (!awardPackages[pkg.category].some(p => p.originalFilename === pkg.originalFilename)) {
-                        awardPackages[pkg.category].push(pkg);
-                        processedCount++;
+                const sortedYCoords = [...linesMap.keys()].sort((a, b) => b - a);
+                
+                if (sortedYCoords.length > 4) {
+                    const fifthLineY = sortedYCoords[4];
+                    const itemsOnFifthLine = linesMap.get(fifthLineY);
+                    const nameItem = itemsOnFifthLine?.find(item => item.str.includes('/') && item.str.split('/')[1]?.trim().includes(' '));
+                    
+                    // --- FIX: Correctly parse Rank, Full Name, and Last Name ---
+                    if (nameItem) {
+                        const parts = nameItem.str.split('/'); // e.g., ["SSgt", "Ryan N. Carlson"]
+                        if (parts.length === 2) {
+                            rank = parts[0].trim();
+                            fullName = parts[1].trim();
+                            
+                            const nameWords = fullName.split(' ');
+                            if (nameWords.length > 0) {
+                               let extractedLastName = nameWords[nameWords.length - 1];
+                               const suffixes = ["JR", "SR", "II", "III", "IV"];
+                               if (suffixes.includes(extractedLastName.toUpperCase().replace('.','')) && nameWords.length > 1) {
+                                   extractedLastName = nameWords[nameWords.length - 2];
+                               }
+                               lastName = extractedLastName;
+                            }
+                        }
                     }
                 }
-            });
+                
+                resolve({ 
+                    name: lastName,          // For tab display
+                    fullName: fullName,      // For results table "Package" column
+                    rank: rank,              // For results table "Rank" column
+                    originalFilename: file.name, 
+                    fileObject: file, 
+                    category: foundCategory 
+                });
 
-            statusDiv.textContent = `Import complete! ${processedCount} packages categorized.`;
-            document.getElementById('fileInput').value = "";
-
-            populateCategories();
-            loadResultsView();
+            } catch (pdfError) {
+                console.error(`Error processing ${file.name}:`, pdfError);
+                foundCategory = DEFAULT_CATEGORIES.find(cat => file.name.toUpperCase().includes(cat.replace(/ /g, '')));
+                resolve({ name: lastName, fullName: fullName, rank: rank, originalFilename: file.name, fileObject: file, category: foundCategory });
+            }
+        };
+        reader.onerror = () => {
+             console.error(`Failed to read file: ${file.name}`);
+             resolve({ name: file.name.replace(/\.pdf$/i, ''), fullName: file.name.replace(/\.pdf$/i, ''), rank: '', originalFilename: file.name, fileObject: file, category: null });
         }
+        reader.readAsArrayBuffer(file);
+    }));
+
+    const results = await Promise.all(processingPromises);
+    results.forEach(pkg => {
+        const category = pkg.category || "Uncategorized";
+        if (!awardPackages[category]) awardPackages[category] = [];
+        
+        const existingPkgIndex = awardPackages[category].findIndex(p => p.originalFilename === pkg.originalFilename);
+        if(existingPkgIndex !== -1){
+            awardPackages[category][existingPkgIndex] = { ...awardPackages[category][existingPkgIndex], ...pkg };
+        } else {
+            awardPackages[category].push(pkg);
+        }
+    });
+
+    const serializablePackages = JSON.parse(JSON.stringify(awardPackages));
+    for (const cat in serializablePackages) {
+        serializablePackages[cat].forEach(pkg => delete pkg.fileObject);
+    }
+    localStorage.setItem('savedPackages', JSON.stringify(serializablePackages));
+    
+    statusDiv.textContent = `Import complete! ${results.length} packages processed.`;
+    document.getElementById('fileInput').value = "";
+    populateCategories();
+    loadResultsView();
+}
+
 
         function populateCategories() {
             const categoryList = document.getElementById('categoryList');
             categoryList.innerHTML = '<h3>Categories</h3>';
             
-            let categoriesExist = false;
-            Object.keys(awardPackages).sort().forEach(cat => {
-                if (awardPackages[cat]?.length > 0) {
-                    categoriesExist = true;
+            const categories = Object.keys(awardPackages).filter(cat => awardPackages[cat]?.length > 0);
+            
+            if(categories.length > 0){
+                const allButton = document.createElement('button');
+                allButton.className = 'category-button';
+                allButton.textContent = 'All';
+                allButton.onclick = () => loadCategoryPackages('All');
+                categoryList.appendChild(allButton);
+                categories.sort().forEach(cat => {
                     const button = document.createElement('button');
                     button.className = 'category-button';
                     button.textContent = cat;
                     button.onclick = () => loadCategoryPackages(cat);
                     categoryList.appendChild(button);
-                }
-            });
-
-            if(categoriesExist){
+                });
                 document.getElementById('graderControls').classList.remove('hidden');
                 document.getElementById('noPackagesMessage').classList.add('hidden');
+                loadCategoryPackages('All');
             } else {
                  document.getElementById('graderControls').classList.add('hidden');
                 document.getElementById('noPackagesMessage').classList.remove('hidden');
@@ -509,7 +258,7 @@
         }
         
         function loadCategoryPackages(category) {
-            document.querySelectorAll('.category-button').forEach(button => {
+            document.querySelectorAll('#categoryList .category-button').forEach(button => {
                 button.classList.toggle('active', button.textContent === category);
             });
         
@@ -517,55 +266,68 @@
             tabContainer.innerHTML = '';
             document.getElementById('infoPanel').innerHTML = '<div class="placeholder">Select a package to view its details</div>';
             currentPackage = null;
-        
-            if (category && awardPackages[category]) {
-                awardPackages[category].forEach(pkg => {
-                    const tabButton = document.createElement('button');
-                    tabButton.className = 'tab-button';
-                    tabButton.textContent = pkg.name;
-                    tabButton.dataset.originalFilename = pkg.originalFilename;
-                    tabButton.onclick = () => selectPackage(category, pkg);
-                    tabContainer.appendChild(tabButton);
-                });
-                if (awardPackages[category].length > 0) {
-                    selectPackage(category, awardPackages[category][0]);
-                }
+            
+            let packagesToShow = [];
+            if(category === 'All'){
+                Object.values(awardPackages).forEach(pkgList => packagesToShow.push(...pkgList));
+            } else if (awardPackages[category]) {
+                packagesToShow = awardPackages[category];
+            }
+            packagesToShow.sort((a,b) => a.name.localeCompare(b.name));
+            packagesToShow.forEach(pkg => {
+                const tabButton = document.createElement('button');
+                tabButton.className = 'tab-button';
+                tabButton.textContent = pkg.name;
+                tabButton.dataset.originalFilename = pkg.originalFilename;
+                const pkgCategory = pkg.category || Object.keys(awardPackages).find(c => awardPackages[c].some(p => p.originalFilename === pkg.originalFilename));
+                tabButton.onclick = () => selectPackage(pkgCategory, pkg);
+                tabContainer.appendChild(tabButton);
+            });
+            if (packagesToShow.length > 0) {
+                const firstPkg = packagesToShow[0];
+                const firstPkgCategory = firstPkg.category || Object.keys(awardPackages).find(c => awardPackages[c].some(p => p.originalFilename === firstPkg.originalFilename));
+                selectPackage(firstPkgCategory, firstPkg);
             }
         }
         
-       async function selectPackage(category, pkgRecord) {
-            currentPackage = { category, name: pkgRecord.name, originalFilename: pkgRecord.originalFilename };
-            const panel = document.getElementById('infoPanel');
-            panel.innerHTML = `<div class="placeholder">Building interactive form for ${pkgRecord.name}...</div>`;
-            document.querySelectorAll('.tab-button').forEach(button => {
-                button.classList.toggle('active', button.dataset.originalFilename === pkgRecord.originalFilename);
-            });
-
-            if (typeof window.pdfjsLib === 'undefined') {
-                panel.textContent = "Error: PDF library not loaded. Cannot process files.";
+        async function selectPackage(category, pkgRecord) {
+            if (!pkgRecord.fileObject) {
+                const panel = document.getElementById('infoPanel');
+                panel.innerHTML = `<div class="placeholder" style="color: var(--primary-color);">SESSION RESTORED<br><br>To resume grading, please re-select your package files using the 'Package Management' panel on the left. Your categories and names have been remembered.</div>`;
                 return;
             }
+
+            currentPackage = { ...pkgRecord, category };
+            const panel = document.getElementById('infoPanel');
+            panel.innerHTML = `<div class="placeholder">Building interactive form for ${pkgRecord.name}...</div>`;
+            
+            document.querySelectorAll('#tabContainer .tab-button').forEach(button => {
+                button.classList.toggle('active', button.dataset.originalFilename === pkgRecord.originalFilename);
+            });
 
             const reader = new FileReader();
             reader.onload = async (event) => {
                 try {
                     const pdf = await window.pdfjsLib.getDocument({ data: event.target.result }).promise;
+                    
+                    const drafts = JSON.parse(localStorage.getItem('inProgressFeedback') || '{}');
+                    const scores = JSON.parse(localStorage.getItem('inProgressScores') || '{}');
+                    const packageDrafts = drafts?.[category]?.[pkgRecord.originalFilename] || {};
+                    const packageScores = scores?.[category]?.[pkgRecord.originalFilename] || {};
+
                     const extractedContent = [];
                     let currentStatement = "";
-
                     for (let i = 1; i <= pdf.numPages; i++) {
                         const page = await pdf.getPage(i);
                         const textContent = await page.getTextContent();
                         let allTextLines = [];
                         const linesMap = new Map();
                         for (const item of textContent.items) {
-                            const y = Math.round(item.transform[5]);
-                            if (!linesMap.has(y)) linesMap.set(y, []);
-                            linesMap.get(y).push(item);
+                            if (!linesMap.has(Math.round(item.transform[5]))) linesMap.set(Math.round(item.transform[5]), []);
+                            linesMap.get(Math.round(item.transform[5])).push(item);
                         }
                         [...linesMap.keys()].sort((a, b) => b - a).forEach(y => {
-                            const lineItems = linesMap.get(y).sort((a, b) => a.transform[4] - b.transform[4]);
-                            allTextLines.push(lineItems.map(item => item.str).join(' '));
+                            allTextLines.push(linesMap.get(y).sort((a,b) => a.transform[4] - b.transform[4]).map(item => item.str).join(' '));
                         });
 
                         const blockList = ["DAF FORM 1206", "PREVIOUS EDITIONS ARE OBSOLETE", "PRIVACY ACT INFORMATION", "Prescribed by: DAFMAN36-2806", "NOMINATION FOR AWARD", "RANK/NAME OF NOMINEE", "SPECIFIC ACCOMPLISHMENTS", "CONTROLLED UNCLASSIFIED INFORMATION", "SSgt/Ryan N. Carlson"];
@@ -574,8 +336,10 @@
                         for (const line of filteredLines) {
                             const trimmedLine = line.trim();
                             if (!trimmedLine) continue;
-                            const isHeader = /^[A-Z\s]+:(\s*\(\d+\s+Lines\))?$/.test(trimmedLine);
+                            
+                            const isHeader = /^[A-Z\s]+:(\s*\(\d+-\w+\))?$/i.test(trimmedLine);
                             const isNewStatement = trimmedLine.startsWith('- ');
+
                             if (isHeader) {
                                 if (currentStatement) extractedContent.push({ type: 'statement', text: currentStatement });
                                 currentStatement = "";
@@ -597,95 +361,302 @@
                     if (extractedContent.length > 0) {
                         let statementIndex = 0;
                         extractedContent.forEach(item => {
-                            const element = document.createElement('div');
-                            if (item.type === 'header') {
-                                element.innerHTML = `<h3>${item.text}</h3><hr style="border-color: var(--border-color);">`;
-                                element.style.marginTop = '20px';
-                            } else if (item.type === 'statement') {
+                            if (item.type === 'statement') {
+                                const element = document.createElement('div');
                                 element.className = 'statement-block';
                                 element.dataset.statementIndex = statementIndex;
                                 element.style.marginBottom = '25px';
+                                
+                                const savedScore = packageScores[statementIndex];
                                 let circlesHTML = '';
                                 for(let i = 6; i <= 10; i += 0.5) {
-                                    circlesHTML += `<div class="score-circle" data-score="${i}" onclick="setScore(${statementIndex}, ${i})">${i}</div>`;
+                                    const isSelected = (i == savedScore) ? 'selected' : '';
+                                    circlesHTML += `<div class="score-circle ${isSelected}" data-score="${i}" onclick="setScore(${statementIndex}, ${i})">${i}</div>`;
                                 }
-                                element.innerHTML = `
-                                    <p>${item.text}</p>
-                                    <input type="hidden" class="statement-score" value="">
-                                    <div class="score-circle-container">${circlesHTML}</div>
-                                    <textarea placeholder="Provide feedback for this statement..." style="width: 100%; min-height: 60px; margin-top: 10px; background-color: var(--surface-color); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 4px; padding: 8px;"></textarea>
-                                `;
+
+                                const savedFeedback = packageDrafts[statementIndex] || '';
+                                const textarea = document.createElement('textarea');
+                                textarea.placeholder = "Provide feedback for this statement...";
+                                textarea.style.cssText = "width: 100%; min-height: 60px; margin-top: 10px; background-color: var(--surface-color); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 4px; padding: 8px;";
+                                textarea.value = savedFeedback;
+                                
+                                textarea.oninput = () => {
+                                    const drafts = JSON.parse(localStorage.getItem('inProgressFeedback') || '{}');
+                                    if (!drafts[category]) drafts[category] = {};
+                                    if (!drafts[category][pkgRecord.originalFilename]) drafts[category][pkgRecord.originalFilename] = {};
+                                    drafts[category][pkgRecord.originalFilename][statementIndex] = textarea.value;
+                                    localStorage.setItem('inProgressFeedback', JSON.stringify(drafts));
+                                };
+                                
+                                element.innerHTML = `<p>${item.text}</p><input type="hidden" class="statement-score" value="${savedScore || ''}"><div class="score-circle-container">${circlesHTML}</div>`;
+                                element.appendChild(textarea);
+                                
+                                panel.appendChild(element);
                                 statementIndex++;
+                            } else if (item.type === 'header') {
+                                const element = document.createElement('div');
+                                element.innerHTML = `<h3>${item.text}</h3><hr style="border-color: var(--border-color);">`;
+                                element.style.marginTop = '20px';
+                                panel.appendChild(element);
                             }
-                            panel.appendChild(element);
                         });
                         const submitButton = document.createElement('button');
                         submitButton.textContent = 'Submit All Grades for this Package';
-                        submitButton.style.width = '100%';
-                        submitButton.style.marginTop = '20px';
+                        submitButton.style.cssText = 'width: 100%; margin-top: 20px;';
                         submitButton.onclick = submitGrade;
                         panel.appendChild(submitButton);
                     } else {
-                        panel.textContent = "No scorable performance statements were found. This can happen if the uploaded PDF has not been flattened. Please re-upload a flattened version.";
+                         panel.innerHTML = `<div class="placeholder">No scorable performance statements were found.</div>`;
                     }
                 } catch (pdfError) {
-                    panel.textContent = `Could not process PDF: ${pkgRecord.name}. The file may be corrupt or an un-flattened dynamic form.`;
+                    console.error("PDF Processing Error:", pdfError);
+                    panel.innerHTML = `<div class="placeholder">Could not process PDF: ${pkgRecord.name}.</div>`;
                 }
             };
             reader.readAsArrayBuffer(pkgRecord.fileObject);
         }
-        
+
         function setScore(statementIndex, score) {
-            const statementBlock = document.querySelector(`.statement-block[data-statement-index='${statementIndex}']`);
-            if (!statementBlock) return;
-            statementBlock.querySelector('.statement-score').value = score;
-            const circles = statementBlock.querySelectorAll('.score-circle');
-            circles.forEach(circle => {
-                circle.classList.toggle('selected', circle.dataset.score == score);
-            });
+            const statementBlock = document.querySelector(`.statement-block[data-statement-index="${statementIndex}"]`);
+            if (statementBlock) {
+                statementBlock.querySelector('.statement-score').value = score;
+                
+                statementBlock.querySelectorAll('.score-circle').forEach(circle => {
+                    circle.classList.toggle('selected', circle.dataset.score == score);
+                });
+
+                if (currentPackage) {
+                    const scores = JSON.parse(localStorage.getItem('inProgressScores') || '{}');
+                    const { category, originalFilename } = currentPackage;
+                    if (!scores[category]) scores[category] = {};
+                    if (!scores[category][originalFilename]) scores[category][originalFilename] = {};
+                    scores[category][originalFilename][statementIndex] = score;
+                    localStorage.setItem('inProgressScores', JSON.stringify(scores));
+                }
+            }
+        }
+
+        function submitGrade() {
+			if (!currentPackage) return alert("Error: No package selected.");
+			const statementBlocks = document.querySelectorAll('.statement-block');
+			if (statementBlocks.length === 0) return alert("No statements were found to grade.");
+			
+			let allScored = true;
+			let totalScore = 0;
+			const packageData = { statements: [], averageScore: 0 };
+			statementBlocks.forEach(block => {
+				const scoreInput = block.querySelector('.statement-score');
+				if (!scoreInput.value) allScored = false;
+				const score = parseFloat(scoreInput.value) || 0;
+				packageData.statements.push({
+					text: block.querySelector('p').textContent,
+					score: score,
+					feedback: block.querySelector('textarea').value
+				});
+				totalScore += score;
+			});
+
+			if (!allScored) {
+				return alert("Please score all statements before submitting.");
+			}
+			packageData.averageScore = (totalScore / statementBlocks.length).toFixed(2);
+			
+			const grades = JSON.parse(localStorage.getItem('grades') || '{}');
+            const { category, originalFilename } = currentPackage;
+			if (!grades[category]) grades[category] = {};
+			grades[category][originalFilename] = packageData;
+			localStorage.setItem('grades', JSON.stringify(grades));
+
+			const drafts = JSON.parse(localStorage.getItem('inProgressFeedback') || '{}');
+			if (drafts?.[category]?.[originalFilename]) {
+				delete drafts[category][originalFilename];
+				if (Object.keys(drafts[category]).length === 0) delete drafts[category];
+				localStorage.setItem('inProgressFeedback', JSON.stringify(drafts));
+			}
+            const scores = JSON.parse(localStorage.getItem('inProgressScores') || '{}');
+            if (scores?.[category]?.[originalFilename]) {
+                delete scores[category][originalFilename];
+                if (Object.keys(scores[category]).length === 0) delete scores[category];
+                localStorage.setItem('inProgressScores', JSON.stringify(scores));
+            }
+			
+			alert(`Grades submitted for ${currentPackage.name}\nAverage Score: ${packageData.averageScore}`);
+			
+			loadResultsView();
+			checkForFullCategoryGrading(category);
+		}
+
+        function loadResultsView() {
+            const resultsTabContainer = document.getElementById('resultsTabContainer');
+            resultsTabContainer.innerHTML = '';
+            const grades = JSON.parse(localStorage.getItem('grades') || '{}');
+
+            const gradedCategories = Object.keys(grades).filter(cat => cat && Object.keys(grades[cat]).length > 0);
+
+            if (gradedCategories.length > 0) {
+                const allTab = document.createElement('button');
+                allTab.className = 'tab-button';
+                allTab.textContent = 'All';
+                allTab.onclick = () => displayResults('All');
+                resultsTabContainer.appendChild(allTab);
+
+                gradedCategories.sort().forEach(cat => {
+                    const tabButton = document.createElement('button');
+                    tabButton.className = 'tab-button';
+                    tabButton.textContent = cat;
+                    tabButton.onclick = () => displayResults(cat);
+                    resultsTabContainer.appendChild(tabButton);
+                });
+                
+                displayResults('All');
+            } else {
+                document.getElementById('resultsTableContainer').innerHTML = '<p>No results yet. Please import and grade packages.</p>';
+            }
         }
         
-        function submitGrade() {
-            if (!currentPackage) return alert("Error: No package selected.");
-            const statementBlocks = document.querySelectorAll('.statement-block');
-            if (statementBlocks.length === 0) return alert("No statements were found to grade.");
-            
-            let allScored = true;
-            let totalScore = 0;
-            const packageData = { statements: [], averageScore: 0 };
-            statementBlocks.forEach(block => {
-                const scoreInput = block.querySelector('.statement-score');
-                if (!scoreInput.value) allScored = false;
-                const score = parseFloat(scoreInput.value);
-                packageData.statements.push({
-                    text: block.querySelector('p').textContent,
-                    score: score,
-                    feedback: block.querySelector('textarea').value
-                });
-                totalScore += score;
-            });
+        function displayResults(category) {
+    const container = document.getElementById('resultsTableContainer');
+    container.innerHTML = '';
+    
+    document.querySelectorAll('#resultsTabContainer .tab-button').forEach(button => {
+        button.classList.toggle('active', button.textContent === category);
+    });
+    const existingStratifyBtn = document.getElementById('stratifyButton');
+    if (existingStratifyBtn) existingStratifyBtn.remove();
+    
+    const grades = JSON.parse(localStorage.getItem('grades') || '{}');
+    const stratifications = JSON.parse(localStorage.getItem('stratifications') || '{}');
+    let allPackagesWithGrades = [];
+    if(category === 'All') {
+        for(const cat in grades) {
+            for(const filename in grades[cat]) {
+                allPackagesWithGrades.push({ ...grades[cat][filename], filename, category: cat });
+            }
+        }
+    } else if (grades[category]) {
+        for(const filename in grades[category]) {
+             allPackagesWithGrades.push({ ...grades[category][filename], filename, category: category });
+        }
+    }
+    if (category !== 'All' && allPackagesWithGrades.length > 0) {
+        let stratifyButton = document.createElement('button');
+        stratifyButton.id = 'stratifyButton';
+        stratifyButton.textContent = `Stratify ${category}`;
+        stratifyButton.style.marginLeft = '20px';
+        document.getElementById('resultsTabContainer').appendChild(stratifyButton);
+        stratifyButton.onclick = () => startStratification(category);
+    }
+    
+    if (allPackagesWithGrades.length === 0) {
+        container.innerHTML = `<p>No graded packages found for "${category}".</p>`;
+        return;
+    }
+    
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>#</th><th>Rank</th><th>Package</th><th>Category</th><th>Avg. Score</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody>';
+    const tbody = table.querySelector('tbody');
+    
+    const categoryStrat = stratifications[category];
+    if(category !== 'All' && categoryStrat) {
+        allPackagesWithGrades.sort((a, b) => categoryStrat.indexOf(a.filename) - categoryStrat.indexOf(b.filename));
+    } else {
+        allPackagesWithGrades.sort((a,b) => b.averageScore - a.averageScore);
+    }
 
-            if (!allScored) {
-                return alert("Please score all statements before submitting.");
+    allPackagesWithGrades.forEach((gradeData, index) => {
+        const pkgCategory = gradeData.category || 'Uncategorized';
+        const importedPkg = awardPackages[pkgCategory]?.find(p => p.originalFilename === gradeData.filename);
+        
+        // --- FIX: Use the dedicated rank and fullName properties ---
+        const milRank = importedPkg?.rank || '';
+        const displayName = importedPkg?.fullName || importedPkg?.name || gradeData.filename.replace('.pdf', '');
+
+        const row = tbody.insertRow();
+        
+        let numericalRank = index + 1;
+        if(category !== 'All' && categoryStrat) {
+            const rankIndex = categoryStrat.indexOf(gradeData.filename);
+            if(rankIndex !== -1) numericalRank = rankIndex + 1;
+        }
+        
+        row.insertCell().textContent = numericalRank;
+        row.insertCell().textContent = milRank;
+        row.insertCell().textContent = displayName;
+        row.insertCell().textContent = pkgCategory;
+        row.insertCell().textContent = gradeData.averageScore;
+        row.insertCell().textContent = `${gradeData.statements.length} statements`;
+        
+        const actionCell = row.insertCell();
+        actionCell.className = 'action-icons';
+        actionCell.innerHTML = `
+            <span title="View Report" onclick="generateReport('${pkgCategory}', '${gradeData.filename}', 'view')">${ICONS.view}</span>
+            <span title="Download Report" onclick="generateReport('${pkgCategory}', '${gradeData.filename}', 'download')">${ICONS.download}</span>
+            <span title="Print Report" onclick="generateReport('${pkgCategory}', '${gradeData.filename}', 'print')">${ICONS.print}</span>
+        `;
+    });
+    container.appendChild(table);
+}
+       
+        function generateReport(category, filename, action) {
+            const grades = JSON.parse(localStorage.getItem('grades') || '{}');
+            const gradeData = grades?.[category]?.[filename];
+            
+            let importedPkg = null;
+            if (awardPackages[category]) {
+                importedPkg = awardPackages[category].find(p => p.originalFilename === filename);
             }
 
-            packageData.averageScore = (totalScore / statementBlocks.length).toFixed(2);
-            const grades = JSON.parse(localStorage.getItem('grades') || '{}');
-            if (!grades[currentPackage.category]) grades[currentPackage.category] = {};
-            grades[currentPackage.category][currentPackage.originalFilename] = packageData;
-            localStorage.setItem('grades', JSON.stringify(grades));
-            alert(`Grades submitted for ${currentPackage.name}\nAverage Score: ${packageData.averageScore}`);
-            
-            loadResultsView();
-            checkForFullCategoryGrading(currentPackage.category);
-        }
+            const displayName = importedPkg ? importedPkg.name : filename.replace('.pdf', '');
 
+            if (!gradeData) {
+                alert(`No grading data found for ${displayName}.`);
+                return;
+            }
+            const reportHTML = `
+                <!DOCTYPE html><html><head><title>Grading Report: ${displayName}</title><style>
+                body { font-family: sans-serif; margin: 2em; line-height: 1.6; } .report-container { max-width: 800px; margin: auto; }
+                h1, h2, h3 { border-bottom: 2px solid #ccc; padding-bottom: 10px; } .statement-block { margin-bottom: 2em; padding-bottom: 1em; border-bottom: 1px solid #eee; }
+                .feedback { color: #c0392b; font-style: italic; margin-top: 0.5em; padding-left: 1em; border-left: 3px solid #c0392b;} 
+                .score { font-weight: bold; }
+                @media print { body { -webkit-print-color-adjust: exact; } }
+                </style></head><body><div class="report-container">
+                <h1>Grading Report</h1><h2>Package: ${displayName}</h2><h3>Overall Average Score: ${gradeData.averageScore}</h3><hr>
+                ${gradeData.statements.map(stmt => `<div class="statement-block"><p>${stmt.text}</p><p class="score">Score: ${stmt.score}</p>
+                ${stmt.feedback ? `<p class="feedback">Feedback: ${stmt.feedback}</p>` : ''}</div>`).join('')}
+                </div></body></html>`;
+            if (action === 'view') {
+                const reportWindow = window.open('', '_blank');
+                reportWindow.document.write(reportHTML);
+                reportWindow.document.close();
+            } else if (action === 'download') {
+                const blob = new Blob([reportHTML], { type: 'text/html' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `Report - ${displayName}.html`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(a.href);
+            } else if (action === 'print') {
+                const iframe = document.createElement('iframe');
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+                const iDoc = iframe.contentWindow.document;
+                iDoc.open();
+                iDoc.write(reportHTML);
+                iDoc.close();
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+                setTimeout(() => { document.body.removeChild(iframe); }, 1000);
+            }
+        }
+        
         function checkForFullCategoryGrading(category) {
             const grades = JSON.parse(localStorage.getItem('grades') || '{}');
             const importedPackages = awardPackages[category] || [];
             const gradedPackages = grades[category] ? Object.keys(grades[category]) : [];
             
-            if (importedPackages.length > 0 && importedPackages.every(pkg => gradedPackages.includes(pkg.originalFilename))) {
+            if (importedPackages.length > 0 && gradedPackages.length > 0 && importedPackages.every(pkg => gradedPackages.includes(pkg.originalFilename))) {
                 setTimeout(() => {
                     if (confirm(`All packages in the ${category} category have been graded. Would you like to stratify this category now?`)) {
                         startStratification(category);
@@ -694,107 +665,11 @@
             }
         }
         
-        function loadResultsView() {
-            const resultsTabContainer = document.getElementById('resultsTabContainer');
-            resultsTabContainer.innerHTML = '';
-            const categories = new Set([...Object.keys(awardPackages), ...Object.keys(JSON.parse(localStorage.getItem('grades') || '{}'))]);
-            
-            const sortedCategories = Array.from(categories).filter(Boolean).sort();
-
-            if (sortedCategories.length > 0) {
-                sortedCategories.forEach(cat => {
-                    const tabButton = document.createElement('button');
-                    tabButton.className = 'tab-button results-tab';
-                    tabButton.textContent = cat;
-                    tabButton.dataset.category = cat;
-                    tabButton.onclick = () => displayResults(cat);
-                    resultsTabContainer.appendChild(tabButton);
-                });
-                displayResults(sortedCategories[0]);
-            } else {
-                document.getElementById('resultsTableContainer').innerHTML = '<p>No results yet. Please import and grade packages.</p>';
-            }
-        }
-
-        function displayResults(category) {
-            if (!category) {
-                document.getElementById('resultsTableContainer').innerHTML = '<p>Select a category to view results.</p>';
-                return;
-            }
-            
-            document.querySelectorAll('#resultsTabContainer .tab-button').forEach(button => {
-                button.classList.toggle('active', button.dataset.category === category);
-            });
-
-            const container = document.getElementById('resultsTableContainer');
-            const existingStratifyButton = document.querySelector('#resultsTabContainer #stratifyButton');
-            if(existingStratifyButton) existingStratifyButton.remove();
-
-
-            const grades = JSON.parse(localStorage.getItem('grades') || '{}');
-            const stratifications = JSON.parse(localStorage.getItem('stratifications') || '{}');
-            const packagesForCategory = awardPackages[category] || [];
-            const savedGradesForCategory = grades[category] || {};
-            const categoryStratification = stratifications[category];
-            const allPackageFilenames = new Set([...packagesForCategory.map(p => p.originalFilename), ...Object.keys(savedGradesForCategory)]);
-
-            if (Object.keys(savedGradesForCategory).length > 0) {
-                let stratifyButton = document.createElement('button');
-                stratifyButton.id = 'stratifyButton';
-                stratifyButton.textContent = 'Stratify This Category';
-                stratifyButton.style.marginLeft = '20px';
-                stratifyButton.onclick = () => startStratification(category);
-                document.getElementById('resultsTabContainer').appendChild(stratifyButton);
-            }
-            
-            if (allPackageFilenames.size === 0) {
-                container.innerHTML = `<p>No packages or grades found for "${category}".</p>`;
-                return;
-            }
-
-            const table = document.createElement('table');
-            table.innerHTML = '<thead><tr><th>Rank</th><th>Package</th><th>Average Score</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody>';
-            const tbody = table.querySelector('tbody');
-            const packageArray = Array.from(allPackageFilenames);
-
-            if (categoryStratification) {
-                packageArray.sort((a, b) => categoryStratification.indexOf(a) - categoryStratification.indexOf(b));
-            } else {
-                packageArray.sort((a, b) => (savedGradesForCategory[b]?.averageScore || 0) - (savedGradesForCategory[a]?.averageScore || 0));
-            }
-
-            packageArray.forEach(filename => {
-                const gradeData = savedGradesForCategory[filename];
-                const importedPkg = awardPackages[category]?.find(p => p.originalFilename === filename);
-                const displayName = importedPkg ? importedPkg.name : filename.replace('.pdf', '');
-                const row = tbody.insertRow();
-                let rank = "N/A";
-                if (categoryStratification) {
-                    const rankIndex = categoryStratification.indexOf(filename);
-                    if(rankIndex !== -1) rank = rankIndex + 1;
-                }
-                row.insertCell().textContent = rank;
-                row.insertCell().textContent = displayName;
-                row.insertCell().textContent = gradeData ? gradeData.averageScore : 'N/A';
-                row.insertCell().textContent = gradeData ? `${gradeData.statements.length} statements graded` : 'Not yet graded';
-                const actionCell = row.insertCell();
-                if (gradeData) {
-                    const reportButton = document.createElement('button');
-                    reportButton.textContent = 'Report';
-                    reportButton.onclick = () => generateReport(category, filename);
-                    actionCell.appendChild(reportButton);
-                }
-            });
-            container.innerHTML = '';
-            container.appendChild(table);
-        }
-
         function startStratification(category) {
             currentStratificationCategory = category;
             const grades = JSON.parse(localStorage.getItem('grades') || '{}');
             const categoryGrades = grades[category];
             if (!categoryGrades) return alert("No grades found for this category.");
-
             const packages = Object.keys(categoryGrades).map(filename => {
                 const importedPkg = awardPackages[category]?.find(p => p.originalFilename === filename);
                 return {
@@ -803,7 +678,6 @@
                     score: parseFloat(categoryGrades[filename].averageScore)
                 };
             });
-
             packages.sort((a, b) => b.score - a.score);
             const list = document.getElementById('stratificationList');
             list.innerHTML = '';
@@ -821,7 +695,7 @@
             document.getElementById('stratificationTitle').textContent = `Stratify Category: ${category}`;
             document.getElementById('stratificationModal').classList.remove('hidden');
         }
-
+        
         function handleDragStart(e) {
             draggedItem = this;
             setTimeout(() => this.classList.add('dragging'), 0);
@@ -848,7 +722,7 @@
                 item.querySelector('strong').textContent = `#${index + 1}`;
             });
         }
-
+        
         function saveStratification() {
             const rankedPackages = [];
             document.querySelectorAll('#stratificationList li').forEach(item => rankedPackages.push(item.dataset.filename));
@@ -859,40 +733,17 @@
             document.getElementById('stratificationModal').classList.add('hidden');
             displayResults(currentStratificationCategory);
         }
-
-        function generateReport(category, filename) {
-            const grades = JSON.parse(localStorage.getItem('grades') || '{}');
-            const gradeData = grades?.[category]?.[filename];
-            const importedPkg = awardPackages[category]?.find(p => p.originalFilename === filename);
-            const displayName = importedPkg ? importedPkg.name : filename.replace('.pdf', '');
-
-            if (!gradeData) {
-                alert(`No grading data found for ${displayName}.`);
-                return;
-            }
-
-            const reportWindow = window.open('', '_blank');
-            const reportHTML = `
-                <html><head><title>Grading Report: ${displayName}</title><style>
-                body { font-family: sans-serif; margin: 2em; line-height: 1.6; } .report-container { max-width: 800px; margin: auto; }
-                h1, h2, h3 { border-bottom: 2px solid #ccc; padding-bottom: 10px; }
-                .statement-block { margin-bottom: 2em; padding-bottom: 1em; border-bottom: 1px solid #eee; }
-                .feedback { color: red; font-weight: bold; margin-top: 0.5em; } .score { font-weight: bold; }
-                </style></head><body><div class="report-container">
-                <h1>Grading Report</h1><h2>Package: ${displayName}</h2><h3>Overall Average Score: ${gradeData.averageScore}</h3><hr>
-                ${gradeData.statements.map(stmt => `<div class="statement-block"><p>${stmt.text}</p><p class="score">Score: ${stmt.score}</p>
-                ${stmt.feedback ? `<p class="feedback">Feedback: ${stmt.feedback}</p>` : ''}</div>`).join('')}
-                </div></body></html>`;
-            reportWindow.document.write(reportHTML);
-            reportWindow.document.close();
-        }
-
+        
         function clearAllGradingData() {
-            if (confirm("DELETE ALL SAVED GRADES AND STRATIFICATIONS? This cannot be undone.")) {
+            if (confirm("DELETE ALL SAVED GRADES, DRAFTS, AND STRATIFICATIONS? This cannot be undone.")) {
                 localStorage.removeItem('grades');
                 localStorage.removeItem('stratifications');
-                alert("All saved grades and stratifications have been cleared.");
-                loadResultsView();
+                localStorage.removeItem('inProgressFeedback');
+                localStorage.removeItem('inProgressScores');
+                localStorage.removeItem('savedPackages');
+                awardPackages = {};
+                alert("All saved grades, drafts, and stratifications have been cleared.");
+                window.location.reload();
             }
         }
     </script>
